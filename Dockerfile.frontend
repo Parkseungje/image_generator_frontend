@@ -1,0 +1,16 @@
+# --- Build ---
+FROM node:20 AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci || npm i
+COPY . .
+RUN npm run build
+
+# --- Run ---
+FROM nginx:1.27-alpine
+ENV TZ=Asia/Seoul
+COPY --from=builder /app/dist /usr/share/nginx/html
+# 필요 시 API 프록시 설정 추가
+# COPY ./docker/nginx/conf.d/default.conf /etc/nginx/conf.d/default.conf
+EXPOSE 80
+

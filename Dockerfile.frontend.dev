@@ -1,0 +1,10 @@
+FROM node:20
+WORKDIR /app
+# node_modules 캐시 볼륨 사용 → 첫 실행 시 install
+# package.json 변경 감지 시 다시 install 되도록 시작 스크립트에서 체크
+EXPOSE 5173
+CMD bash -lc '\
+  if [ ! -d node_modules ]; then npm ci || npm i; fi && \
+  npm run dev -- --host 0.0.0.0 \
+'
+
